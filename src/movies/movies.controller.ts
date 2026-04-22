@@ -20,6 +20,9 @@ import { MoviesService } from './movies.service';
 import { CreateMovieDto } from './dto/create-movie.dto';
 import { UpdateMovieDto } from './dto/update-movie.dto';
 import { Movie } from './entities/movie.entity';
+import { Query } from '@nestjs/common';
+import { SearchMoviesDto } from './dto/search-movies.dto';
+import { ApiQuery } from '@nestjs/swagger';
 
 @ApiTags('movies')
 @Controller('movies')
@@ -40,6 +43,16 @@ export class MoviesController {
   findAll(): Promise<Movie[]> {
     return this.moviesService.findAll();
   }
+  @Get('search')
+@ApiOperation({ summary: 'Buscar películas con filtros' })
+@ApiQuery({ name: 'genre', required: false })
+@ApiQuery({ name: 'year', required: false })
+@ApiQuery({ name: 'minRating', required: false })
+@ApiResponse({ status: 200, description: 'Lista de películas' })
+@ApiResponse({ status: 422, description: 'Error de validación' })
+search(@Query() filters: SearchMoviesDto): Promise<Movie[]> {
+  return this.moviesService.search(filters);
+}
 
   @Get(':id')
   @ApiOperation({ summary: 'Obtener una película por UUID' })
